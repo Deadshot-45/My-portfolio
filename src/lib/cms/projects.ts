@@ -1,7 +1,12 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import {
+  getCollection,
+  generateId,
+  serializeDoc,
+  serializeDocs,
+} from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 
-export type ProjectStatusValue = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type ProjectStatusValue = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export interface ProjectImage {
   id: string;
@@ -71,7 +76,9 @@ function formatProjectDoc(doc: any): CmsProject {
  * List CMS projects with search, filtering and pagination.
  * Used by the CMS dashboard. Public queries use getPublishedProjects instead.
  */
-export async function listProjects(params: ListProjectsParams = {}): Promise<ListProjectsResult> {
+export async function listProjects(
+  params: ListProjectsParams = {},
+): Promise<ListProjectsResult> {
   const {
     search,
     status,
@@ -84,7 +91,10 @@ export async function listProjects(params: ListProjectsParams = {}): Promise<Lis
 
   const filter: any = {};
   if (search) {
-    const searchRegex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const searchRegex = new RegExp(
+      search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i",
+    );
     filter.$or = [
       { title: { $regex: searchRegex } },
       { clientName: { $regex: searchRegex } },
@@ -93,9 +103,9 @@ export async function listProjects(params: ListProjectsParams = {}): Promise<Lis
   }
   if (status) filter.status = status;
   if (category) filter.category = category;
-  if (typeof featured === 'boolean') filter.featured = featured;
+  if (typeof featured === "boolean") filter.featured = featured;
 
-  const projectCol = await getCollection('projects');
+  const projectCol = await getCollection("projects");
 
   const [rawProjects, total] = await Promise.all([
     projectCol
@@ -119,13 +129,15 @@ export async function listProjects(params: ListProjectsParams = {}): Promise<Lis
 }
 
 export async function getProjectById(id: string): Promise<CmsProject | null> {
-  const projectCol = await getCollection('projects');
+  const projectCol = await getCollection("projects");
   const project = await projectCol.findOne({ _id: new ObjectId(id) });
   return project ? formatProjectDoc(project) : null;
 }
 
-export async function getProjectBySlug(slug: string): Promise<CmsProject | null> {
-  const projectCol = await getCollection('projects');
+export async function getProjectBySlug(
+  slug: string,
+): Promise<CmsProject | null> {
+  const projectCol = await getCollection("projects");
   const project = await projectCol.findOne({ slug });
   return project ? formatProjectDoc(project) : null;
 }
@@ -151,7 +163,7 @@ export interface CreateProjectInput {
 }
 
 export async function createProject(data: CreateProjectInput) {
-  const projectCol = await getCollection('projects');
+  const projectCol = await getCollection("projects");
   const now = new Date();
   const id = generateId();
 
@@ -172,7 +184,7 @@ export async function createProject(data: CreateProjectInput) {
     displayOrder: data.displayOrder ?? 0,
     seoTitle: data.seoTitle ?? null,
     seoDescription: data.seoDescription ?? null,
-    status: data.status ?? 'DRAFT',
+    status: data.status ?? "DRAFT",
     images: data.images ?? [],
     createdAt: now,
     updatedAt: now,
@@ -187,34 +199,42 @@ export interface UpdateProjectInput extends Partial<CreateProjectInput> {
 }
 
 export async function updateProject(data: UpdateProjectInput) {
-  const { id, ...rest } = data;
-  const projectCol = await getCollection('projects');
+  const { id, _id, ...rest } = data as any;
+  const projectCol = await getCollection("projects");
 
   const updateFields: any = {
     ...rest,
     updatedAt: new Date(),
   };
 
-  await projectCol.updateOne({ id }, { $set: updateFields });
+  await projectCol.updateOne({ _id: new ObjectId(id) }, { $set: updateFields });
+
   return getProjectById(id);
 }
 
 export async function deleteProject(id: string) {
-  const projectCol = await getCollection('projects');
-  return projectCol.deleteOne({ id });
+  const projectCol = await getCollection("projects");
+  return projectCol.deleteOne({ _id: new ObjectId(id) });
 }
 
 export async function setProjectStatus(id: string, status: ProjectStatusValue) {
-  const projectCol = await getCollection('projects');
-  await projectCol.updateOne({ id }, { $set: { status, updatedAt: new Date() } });
+  const projectCol = await getCollection("projects");
+  await projectCol.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { status, updatedAt: new Date() } },
+  );
   return getProjectById(id);
 }
 
 export async function slugExists(slug: string, excludeId?: string) {
-  const projectCol = await getCollection('projects');
+  const projectCol = await getCollection("projects");
   const filter: any = { slug };
   if (excludeId) {
-    filter.id = { $ne: excludeId };
+    if (ObjectId.isValid(excludeId)) {
+      filter._id = { $ne: new ObjectId(excludeId) };
+    } else {
+      filter.id = { $ne: excludeId };
+    }
   }
   const existing = await projectCol.findOne(filter);
   return !!existing;
@@ -225,22 +245,24 @@ export async function slugExists(slug: string, excludeId?: string) {
  * Draft and archived content never leaks through these functions.
  */
 export async function getPublishedProjects(): Promise<CmsProject[]> {
-  const projectCol = await getCollection('projects');
+  const projectCol = await getCollection("projects");
   const rawProjects = await projectCol
-    .find({ status: 'PUBLISHED' })
+    .find({ status: "PUBLISHED" })
     .sort({ displayOrder: 1, updatedAt: -1 })
     .toArray();
   return rawProjects.map(formatProjectDoc);
 }
 
-export async function getPublishedProjectBySlug(slug: string): Promise<CmsProject | null> {
-  const projectCol = await getCollection('projects');
+export async function getPublishedProjectBySlug(
+  slug: string,
+): Promise<CmsProject | null> {
+  const projectCol = await getCollection("projects");
   const orConditions: any[] = [{ slug }, { id: slug }];
   if (ObjectId.isValid(slug)) {
     orConditions.push({ _id: new ObjectId(slug) });
   }
   const project = await projectCol.findOne({
-    status: 'PUBLISHED',
+    status: "PUBLISHED",
     $or: orConditions,
   });
   return project ? formatProjectDoc(project) : null;

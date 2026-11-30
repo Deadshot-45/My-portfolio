@@ -43,8 +43,8 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
   };
 
   const [form, setForm] = useState({
-    title: initial.title,
-    slug: initial.slug,
+    title: initial.title ?? '',
+    slug: initial.slug ?? '',
     shortDescription: initial.shortDescription ?? '',
     description: initial.description ?? '',
     coverImage: initial.coverImage ?? '',
@@ -54,11 +54,11 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
     githubUrl: initial.githubUrl ?? '',
     clientName: initial.clientName ?? '',
     duration: initial.duration ?? '',
-    featured: initial.featured,
-    displayOrder: initial.displayOrder,
+    featured: initial.featured ?? false,
+    displayOrder: initial.displayOrder ?? 0,
     seoTitle: initial.seoTitle ?? '',
     seoDescription: initial.seoDescription ?? '',
-    status: initial.status,
+    status: initial.status ?? 'DRAFT',
   });
 
   function slugify(text: string): string {
@@ -90,10 +90,18 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
 
     try {
       if (mode === 'create') {
-        await createProjectAction(formData);
+        const res = await createProjectAction(formData);
+        if (res?.error) {
+          setServerError(res.error);
+          return;
+        }
       } else {
         formData.set('id', project!.id);
-        await updateProjectAction(formData);
+        const res = await updateProjectAction(formData);
+        if (res?.error) {
+          setServerError(res.error);
+          return;
+        }
       }
     } catch {
       // Server actions redirect on success; reaching here means a non-redirect failure.
@@ -183,7 +191,7 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4">
-          <button type="submit" disabled={pending} className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 transition-all shadow-[0_0_20px_rgba(155,243,90,0.25)]">
+          <button type="submit" disabled={pending} className="inline-flex cursor-pointer items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 transition-all shadow-[0_0_20px_rgba(155,243,90,0.25)]">
             {pending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
             {mode === 'create' ? 'Create Project' : 'Save Changes'}
           </button>
@@ -226,7 +234,7 @@ function Field({
         <textarea
           name={name}
           rows={rows ?? 3}
-          value={value}
+          value={value ?? ''}
           onChange={onChange as (e: React.ChangeEvent<HTMLTextAreaElement>) => void}
           className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-700 bg-[#09090b] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm leading-relaxed"
         />
@@ -235,7 +243,7 @@ function Field({
           type={type}
           name={name}
           required={required}
-          value={value}
+          value={value ?? ''}
           onChange={onChange as (e: React.ChangeEvent<HTMLInputElement>) => void}
           className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-700 bg-[#09090b] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm"
         />

@@ -6,7 +6,7 @@
   "scripts": {
     "admin:password": "node scripts/set-admin-password.mjs",
     "db:seed": "node scripts/seed-mongodb.mjs",
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",

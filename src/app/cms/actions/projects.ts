@@ -96,6 +96,7 @@ export async function updateProjectAction(formData: FormData) {
     seoDescription: formString(formData, 'seoDescription'),
     status: (String(formData.get('status') || 'DRAFT') as any),
   });
+  
 
   revalidatePath('/cms/projects');
   revalidatePath(`/cms/projects/${existing.slug}`);
