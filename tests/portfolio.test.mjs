@@ -184,13 +184,13 @@ describe('Portfolio Reference & Integrity Tests', () => {
     const projectSrc = fs.readFileSync(projectPath, 'utf8');
 
     // Both must use Shadcn Dialog components
-    assert.ok(inquirySrc.includes("from '@/components/ui/dialog'"), 'InquiryModal must import from shadcn dialog');
-    assert.ok(inquirySrc.includes('<Dialog open={isOpen}'), 'InquiryModal must use Dialog with open prop');
+    assert.match(inquirySrc, /from ['"]@\/components\/ui\/dialog['"]/, 'InquiryModal must import from shadcn dialog');
+    assert.match(inquirySrc, /<Dialog\b[\s\S]*?open=\{isOpen\}/, 'InquiryModal must use Dialog with open prop');
     assert.ok(inquirySrc.includes('<DialogTitle'), 'InquiryModal must provide DialogTitle');
     assert.ok(inquirySrc.includes('<DialogDescription'), 'InquiryModal must provide DialogDescription');
 
-    assert.ok(projectSrc.includes("from '@/components/ui/dialog'"), 'ProjectDetailModal must import from shadcn dialog');
-    assert.ok(projectSrc.includes('<Dialog open={Boolean(project)}'), 'ProjectDetailModal must use Dialog with open prop');
+    assert.match(projectSrc, /from ['"]@\/components\/ui\/dialog['"]/, 'ProjectDetailModal must import from shadcn dialog');
+    assert.match(projectSrc, /<Dialog\b[\s\S]*?open=\{Boolean\(project\)\}/, 'ProjectDetailModal must use Dialog with open prop');
     assert.ok(projectSrc.includes('<DialogTitle'), 'ProjectDetailModal must provide DialogTitle');
     assert.ok(projectSrc.includes('<DialogDescription'), 'ProjectDetailModal must provide DialogDescription');
 
