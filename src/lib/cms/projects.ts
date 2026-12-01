@@ -2,7 +2,8 @@ import {
   getCollection,
   generateId,
   serializeDoc,
-  serializeDocs,
+  buildIdFilter,
+  buildExcludeIdFilter,
 } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
@@ -58,6 +59,14 @@ export interface ListProjectsResult {
   totalPages: number;
 }
 
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function formatProjectDoc(doc: any): CmsProject {
   const serialized = serializeDoc<any>(doc);
   const images = (serialized.images || []).map((img: any) => ({
@@ -65,8 +74,21 @@ function formatProjectDoc(doc: any): CmsProject {
     id: img.id || generateId(),
     displayOrder: img.displayOrder ?? 0,
   }));
+  const slug =
+    serialized.slug ||
+    (serialized.title ? slugifyTitle(serialized.title) : serialized.id);
+  const technologies =
+    serialized.technologies ??
+    (Array.isArray(serialized.tags) ? serialized.tags.join(", ") : null);
+
   return {
     ...serialized,
+    slug,
+    clientName: serialized.clientName || serialized.client || null,
+    technologies,
+    shortDescription:
+      serialized.shortDescription || serialized.description || null,
+    description: serialized.description || serialized.longDescription || null,
     images,
     _count: { images: images.length },
   };
@@ -130,7 +152,7 @@ export async function listProjects(
 
 export async function getProjectById(id: string): Promise<CmsProject | null> {
   const projectCol = await getCollection("projects");
-  const project = await projectCol.findOne({ _id: new ObjectId(id) });
+  const project = await projectCol.findOne(buildIdFilter(id));
   return project ? formatProjectDoc(project) : null;
 }
 
@@ -207,20 +229,20 @@ export async function updateProject(data: UpdateProjectInput) {
     updatedAt: new Date(),
   };
 
-  await projectCol.updateOne({ _id: new ObjectId(id) }, { $set: updateFields });
+  await projectCol.updateOne(buildIdFilter(id), { $set: updateFields });
 
   return getProjectById(id);
 }
 
 export async function deleteProject(id: string) {
   const projectCol = await getCollection("projects");
-  return projectCol.deleteOne({ _id: new ObjectId(id) });
+  return projectCol.deleteOne(buildIdFilter(id));
 }
 
 export async function setProjectStatus(id: string, status: ProjectStatusValue) {
   const projectCol = await getCollection("projects");
   await projectCol.updateOne(
-    { _id: new ObjectId(id) },
+    buildIdFilter(id),
     { $set: { status, updatedAt: new Date() } },
   );
   return getProjectById(id);
@@ -230,11 +252,7 @@ export async function slugExists(slug: string, excludeId?: string) {
   const projectCol = await getCollection("projects");
   const filter: any = { slug };
   if (excludeId) {
-    if (ObjectId.isValid(excludeId)) {
-      filter._id = { $ne: new ObjectId(excludeId) };
-    } else {
-      filter.id = { $ne: excludeId };
-    }
+    Object.assign(filter, buildExcludeIdFilter(excludeId));
   }
   const existing = await projectCol.findOne(filter);
   return !!existing;

@@ -15,6 +15,7 @@ import { NAV_ITEMS } from "./NavItems";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import Link from "next/link";
 import { SignOutConfirmDialog } from "./SignOutConfirmDialog";
+import { CmsToastProvider } from "./CmsToastProvider";
 
 interface ShellProps {
   user: { name: string; email: string; role: string };
@@ -93,7 +94,8 @@ export function Shell(this: any, { user, children }: ShellProps) {
   };
 
   return (
-    <div className="relative flex min-h-[92dvh] bg-[#09090b] text-zinc-100">
+    <CmsToastProvider>
+      <div className="relative flex min-h-[92dvh] bg-[#09090b] text-zinc-100">
       <aside
         className={`fixed h-screen left-0 top-0 bottom-0 w-64 border-r border-zinc-900/50 bg-[#07070a]/80 backdrop-blur z-40 transform transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -314,6 +316,7 @@ export function Shell(this: any, { user, children }: ShellProps) {
         onOpenChange={setShowSignOutConfirm}
         onConfirm={handleLogout}
       />
-    </div>
+      </div>
+    </CmsToastProvider>
   );
 }

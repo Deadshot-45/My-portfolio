@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createProjectAction, updateProjectAction } from '@/app/cms/actions/projects';
-import { Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { ImagePickerInput } from '@/components/cms/ImagePickerInput';
 import { CmsSelect } from '@/components/cms/CmsSelect';
+import { useCmsToast } from '@/components/cms/CmsToastProvider';
 import Link from 'next/link';
 
 export type ProjectFormMode = 'create' | 'edit';
@@ -33,6 +35,8 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ mode, project }: ProjectFormProps) {
+  const router = useRouter();
+  const toast = useCmsToast();
   const [pending, setPending] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -89,22 +93,30 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
     formData.set('status', form.status);
 
     try {
+      let res;
       if (mode === 'create') {
-        const res = await createProjectAction(formData);
-        if (res?.error) {
-          setServerError(res.error);
-          return;
-        }
+        res = await createProjectAction(formData);
       } else {
         formData.set('id', project!.id);
-        const res = await updateProjectAction(formData);
-        if (res?.error) {
-          setServerError(res.error);
-          return;
-        }
+        res = await updateProjectAction(formData);
       }
-    } catch {
-      // Server actions redirect on success; reaching here means a non-redirect failure.
+
+      if (!res.ok) {
+        setServerError(res.error);
+        toast.error(res.error);
+        return;
+      }
+
+      toast.success(res.message);
+      router.push('/cms/projects');
+      router.refresh();
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Failed to save project. Please try again.';
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setPending(false);
     }
@@ -130,8 +142,12 @@ export function ProjectForm({ mode, project }: ProjectFormProps) {
   return (
     <div className="rounded-xl border border-zinc-900/50 bg-[#07070a]/80 p-6 md:p-8">
       {serverError && (
-        <div className="mb-4 rounded-md bg-rose-500/10 border border-rose-500/20 px-4 py-3 text-sm text-rose-200" role="alert">
-          {serverError}
+        <div
+          className="mb-4 flex items-start gap-2.5 rounded-lg bg-rose-500/10 border border-rose-500/35 px-4 py-3 text-sm text-rose-200"
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" aria-hidden="true" />
+          <span>{serverError}</span>
         </div>
       )}
       <form onSubmit={handleSubmit} className="space-y-4">

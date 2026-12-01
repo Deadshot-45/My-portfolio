@@ -1,4 +1,4 @@
-import { MongoClient, type MongoClientOptions, Db, Collection } from 'mongodb';
+import { MongoClient, type MongoClientOptions, Db, Collection, ObjectId } from 'mongodb';
 import { randomUUID } from 'node:crypto';
 
 const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/mayank_portfolio';
@@ -97,4 +97,25 @@ export function serializeDoc<T>(doc: any): T {
 
 export function serializeDocs<T>(docs: any[]): T[] {
   return docs.map((d) => serializeDoc<T>(d));
+}
+
+/**
+ * Matches documents stored with either a string `id` field (UUID) or a MongoDB `_id` ObjectId.
+ */
+export function buildIdFilter(id: string): Record<string, unknown> {
+  const conditions: Record<string, unknown>[] = [{ id }];
+  if (ObjectId.isValid(id)) {
+    conditions.push({ _id: new ObjectId(id) });
+  }
+  return conditions.length === 1 ? conditions[0] : { $or: conditions };
+}
+
+/**
+ * Excludes a document by either string `id` or MongoDB `_id` ObjectId during uniqueness checks.
+ */
+export function buildExcludeIdFilter(excludeId: string): Record<string, unknown> {
+  if (ObjectId.isValid(excludeId)) {
+    return { id: { $ne: excludeId }, _id: { $ne: new ObjectId(excludeId) } };
+  }
+  return { id: { $ne: excludeId } };
 }

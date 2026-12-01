@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, serializeDocs, buildIdFilter, buildExcludeIdFilter } from '@/lib/mongodb';
 
 export interface CmsClient {
   id: string;
@@ -67,7 +67,7 @@ export async function listClients(params: ListClientsParams = {}): Promise<ListC
 
 export async function getClientById(id: string): Promise<CmsClient | null> {
   const clientCol = await getCollection('clients');
-  const client = await clientCol.findOne({ id });
+  const client = await clientCol.findOne(buildIdFilter(id));
   return client ? serializeDoc<CmsClient>(client) : null;
 }
 
@@ -108,11 +108,11 @@ export interface UpdateClientInput extends Partial<CreateClientInput> {
 }
 
 export async function updateClient(data: UpdateClientInput): Promise<CmsClient | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const clientCol = await getCollection('clients');
 
   await clientCol.updateOne(
-    { id },
+    buildIdFilter(id),
     {
       $set: {
         ...rest,
@@ -126,12 +126,12 @@ export async function updateClient(data: UpdateClientInput): Promise<CmsClient |
 
 export async function deleteClient(id: string) {
   const clientCol = await getCollection('clients');
-  return clientCol.deleteOne({ id });
+  return clientCol.deleteOne(buildIdFilter(id));
 }
 
 export async function setClientActive(id: string, active: boolean) {
   const clientCol = await getCollection('clients');
-  await clientCol.updateOne({ id }, { $set: { active, updatedAt: new Date() } });
+  await clientCol.updateOne(buildIdFilter(id), { $set: { active, updatedAt: new Date() } });
   return getClientById(id);
 }
 
@@ -139,7 +139,7 @@ export async function slugExistsClient(slug: string, excludeId?: string) {
   const clientCol = await getCollection('clients');
   const filter: any = { slug };
   if (excludeId) {
-    filter.id = { $ne: excludeId };
+    Object.assign(filter, buildExcludeIdFilter(excludeId));
   }
   const existing = await clientCol.findOne(filter);
   return !!existing;

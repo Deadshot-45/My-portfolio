@@ -5,6 +5,7 @@ import {
 } from "@/app/cms/actions/services";
 import { DeleteButton } from "@/components/cms/DeleteButton";
 import { FilterBar } from "@/components/cms/FilterBar";
+import { CmsActionForm } from "@/components/cms/CmsActionForm";
 import { Pencil, Plus, Power } from "lucide-react";
 import Link from "next/link";
 
@@ -103,7 +104,7 @@ export default async function ServicesPage({
                       <Pencil className="w-3 h-3 text-emerald-400" />
                       <span>Edit</span>
                     </Link>
-                    <form action={setServiceActiveAction} className="inline">
+                    <CmsActionForm action={setServiceActiveAction} showInlineError={false} className="inline">
                       <input name="id" defaultValue={s.id} type="hidden" />
                       <input
                         name="active"
@@ -112,8 +113,7 @@ export default async function ServicesPage({
                       />
                       <button
                         type="submit"
-                        //onClick={(e) =>{ e.preventDefault()}}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                           s.active
                             ? "border-zinc-700 bg-zinc-800/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
                             : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
@@ -125,7 +125,7 @@ export default async function ServicesPage({
                         <Power className="w-3 h-3" />
                         <span>{s.active ? "Pause" : "Activate"}</span>
                       </button>
-                    </form>
+                    </CmsActionForm>
                     <DeleteButton
                       action={deleteServiceAction}
                       id={s.id}
@@ -196,8 +196,9 @@ export default async function ServicesPage({
                         >
                           <Pencil className="h-4 w-4" />
                         </a>
-                        <form
+                        <CmsActionForm
                           action={setServiceActiveAction}
+                          showInlineError={false}
                           className="inline"
                         >
                           <input name="id" defaultValue={s.id} type="hidden" />
@@ -208,7 +209,7 @@ export default async function ServicesPage({
                           />
                           <button
                             type="submit"
-                            className={`p-1.5 rounded-md transition-colors ${
+                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                               s.active
                                 ? "text-zinc-400 hover:text-amber-400 hover:bg-zinc-800/60"
                                 : "text-zinc-500 hover:text-emerald-400 hover:bg-zinc-800/60"
@@ -226,7 +227,7 @@ export default async function ServicesPage({
                           >
                             <Power className="h-4 w-4" />
                           </button>
-                        </form>
+                        </CmsActionForm>
                         <DeleteButton
                           action={deleteServiceAction}
                           id={s.id}

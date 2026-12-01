@@ -204,12 +204,15 @@ describe('Portfolio Reference & Integrity Tests', () => {
   test('InViewSection and page.tsx implement on-demand viewport-based section imports', () => {
     const inViewSectionPath = path.resolve('src/components/InViewSection.tsx');
     const pagePath = path.resolve('src/app/page.tsx');
+    const homeClientPath = path.resolve('src/components/HomeClient.tsx');
 
     assert.ok(fs.existsSync(inViewSectionPath), 'InViewSection.tsx must exist');
     assert.ok(fs.existsSync(pagePath), 'page.tsx must exist');
+    assert.ok(fs.existsSync(homeClientPath), 'HomeClient.tsx must exist');
 
     const inViewSrc = fs.readFileSync(inViewSectionPath, 'utf8');
     const pageSrc = fs.readFileSync(pagePath, 'utf8');
+    const homeClientSrc = fs.readFileSync(homeClientPath, 'utf8');
 
     // InViewSection must use IntersectionObserver, handle hash deep-links, and clean up observer
     assert.ok(inViewSrc.includes('IntersectionObserver'), 'InViewSection must use native IntersectionObserver');
@@ -217,12 +220,15 @@ describe('Portfolio Reference & Integrity Tests', () => {
     assert.ok(inViewSrc.includes('window.location.hash'), 'InViewSection must support URL hash anchor navigation');
     assert.ok(inViewSrc.includes('observer.disconnect()'), 'InViewSection must clean up observer on intersection or unmount');
 
-    // page.tsx must use dynamic imports for below-the-fold sections
-    assert.ok(pageSrc.includes("import dynamic from 'next/dynamic'"), 'page.tsx must import dynamic from next/dynamic');
-    assert.ok(pageSrc.includes('dynamic('), 'page.tsx must configure dynamic imports');
-    assert.ok(pageSrc.includes('<InViewSection'), 'page.tsx must wrap below-the-fold sections in InViewSection');
-    assert.ok(pageSrc.includes('isInquiryOpen && ('), 'page.tsx must conditionally mount InquiryModal on demand');
-    assert.ok(pageSrc.includes('selectedProject && ('), 'page.tsx must conditionally mount ProjectDetailModal on demand');
+    // page.tsx must fetch MongoDB data on the server via getPortfolioData
+    assert.ok(pageSrc.includes('getPortfolioData'), 'page.tsx must load MongoDB portfolio data via getPortfolioData');
+
+    // HomeClient.tsx must use dynamic imports for below-the-fold sections
+    assert.ok(homeClientSrc.includes("import dynamic from 'next/dynamic'"), 'HomeClient.tsx must import dynamic from next/dynamic');
+    assert.ok(homeClientSrc.includes('dynamic('), 'HomeClient.tsx must configure dynamic imports');
+    assert.ok(homeClientSrc.includes('<InViewSection'), 'HomeClient.tsx must wrap below-the-fold sections in InViewSection');
+    assert.ok(homeClientSrc.includes('isInquiryOpen && ('), 'HomeClient.tsx must conditionally mount InquiryModal on demand');
+    assert.ok(homeClientSrc.includes('selectedProject && ('), 'HomeClient.tsx must conditionally mount ProjectDetailModal on demand');
   });
 
   test('GitHub Actions CI and Deploy workflows use pnpm with correct lockfile caching', () => {

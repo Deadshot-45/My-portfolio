@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, serializeDocs, buildIdFilter } from '@/lib/mongodb';
 
 export interface CmsExperience {
   id: string;
@@ -44,7 +44,7 @@ export async function listExperience(params: ListExperienceParams = {}): Promise
 
 export async function getExperienceById(id: string): Promise<CmsExperience | null> {
   const experienceCol = await getCollection('experiences');
-  const exp = await experienceCol.findOne({ id });
+  const exp = await experienceCol.findOne(buildIdFilter(id));
   return exp ? serializeDoc<CmsExperience>(exp) : null;
 }
 
@@ -89,7 +89,7 @@ export interface UpdateExperienceInput extends Partial<CreateExperienceInput> {
 }
 
 export async function updateExperience(data: UpdateExperienceInput): Promise<CmsExperience | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const experienceCol = await getCollection('experiences');
 
   const updateFields: any = { ...rest, updatedAt: new Date() };
@@ -100,13 +100,13 @@ export async function updateExperience(data: UpdateExperienceInput): Promise<Cms
     updateFields.endDate = rest.endDate ? new Date(rest.endDate) : null;
   }
 
-  await experienceCol.updateOne({ id }, { $set: updateFields });
+  await experienceCol.updateOne(buildIdFilter(id), { $set: updateFields });
   return getExperienceById(id);
 }
 
 export async function deleteExperience(id: string) {
   const experienceCol = await getCollection('experiences');
-  return experienceCol.deleteOne({ id });
+  return experienceCol.deleteOne(buildIdFilter(id));
 }
 
 export async function getCurrentExperience(): Promise<CmsExperience[]> {

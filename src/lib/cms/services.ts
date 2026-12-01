@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, serializeDocs, buildIdFilter, buildExcludeIdFilter } from '@/lib/mongodb';
 
 export interface CmsService {
   id: string;
@@ -70,7 +70,7 @@ export async function listServices(params: ListServicesParams = {}): Promise<Lis
 
 export async function getServiceById(id: string): Promise<CmsService | null> {
   const serviceCol = await getCollection('services');
-  const service = await serviceCol.findOne({ id });
+  const service = await serviceCol.findOne(buildIdFilter(id));
   return service ? serializeDoc<CmsService>(service) : null;
 }
 
@@ -123,11 +123,11 @@ export interface UpdateServiceInput extends Partial<CreateServiceInput> {
 }
 
 export async function updateService(data: UpdateServiceInput): Promise<CmsService | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const serviceCol = await getCollection('services');
 
   await serviceCol.updateOne(
-    { id },
+    buildIdFilter(id),
     {
       $set: {
         ...rest,
@@ -141,12 +141,12 @@ export async function updateService(data: UpdateServiceInput): Promise<CmsServic
 
 export async function deleteService(id: string) {
   const serviceCol = await getCollection('services');
-  return serviceCol.deleteOne({ id });
+  return serviceCol.deleteOne(buildIdFilter(id));
 }
 
 export async function setServiceActive(id: string, active: boolean) {
   const serviceCol = await getCollection('services');
-  await serviceCol.updateOne({ id }, { $set: { active, updatedAt: new Date() } });
+  await serviceCol.updateOne(buildIdFilter(id), { $set: { active, updatedAt: new Date() } });
   return getServiceById(id);
 }
 
@@ -154,7 +154,7 @@ export async function slugExistsService(slug: string, excludeId?: string) {
   const serviceCol = await getCollection('services');
   const filter: any = { slug };
   if (excludeId) {
-    filter.id = { $ne: excludeId };
+    Object.assign(filter, buildExcludeIdFilter(excludeId));
   }
   const existing = await serviceCol.findOne(filter);
   return !!existing;

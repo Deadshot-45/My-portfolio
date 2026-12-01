@@ -89,7 +89,6 @@ export function cleanDisplayUrl(url?: string): string {
 }
 
 export function getProjectPreviewUrl(project: { coverImage?: string; liveUrl?: string }): string | undefined {
-  console.log(project.coverImage)
   if (project.coverImage) {
     return project.coverImage;
   }
@@ -97,5 +96,27 @@ export function getProjectPreviewUrl(project: { coverImage?: string; liveUrl?: s
     return `https://s0.wp.com/mshots/v1/${encodeURIComponent(project.liveUrl)}?w=1280`;
   }
   return undefined;
+}
+
+const WHITELISTED_IMAGE_HOSTS = new Set([
+  'images.unsplash.com',
+  'ik.imagekit.io',
+  'cdn.sanity.io',
+  's0.wp.com',
+]);
+
+/**
+ * Checks whether an image URL can be safely optimized by next/image
+ * (local public paths or hostnames configured in next.config.mjs remotePatterns).
+ */
+export function isNextImageSupported(src?: string | null): boolean {
+  if (!src) return false;
+  if (src.startsWith('/') && !src.startsWith('//')) return true;
+  try {
+    const parsed = new URL(src);
+    return parsed.protocol === 'https:' && WHITELISTED_IMAGE_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 

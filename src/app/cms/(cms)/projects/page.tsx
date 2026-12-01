@@ -5,6 +5,7 @@ import {
   deleteProjectAction,
 } from "@/app/cms/actions/projects";
 import { DeleteButton } from "@/components/cms/DeleteButton";
+import { CmsActionForm } from "@/components/cms/CmsActionForm";
 import {
   Pencil,
   Plus,
@@ -135,7 +136,7 @@ export default async function ProjectsPage({
                       <Pencil className="w-3 h-3 text-emerald-400" />
                       <span>Edit</span>
                     </Link>
-                    <form action={setProjectStatusAction} className="inline">
+                    <CmsActionForm action={setProjectStatusAction} showInlineError={false} className="inline">
                       <input name="id" defaultValue={p.id} type="hidden" />
                       <input
                         name="status"
@@ -144,7 +145,7 @@ export default async function ProjectsPage({
                       />
                       <button
                         type="submit"
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                           isPublished
                             ? "border-zinc-700 bg-zinc-800/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
                             : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
@@ -160,7 +161,7 @@ export default async function ProjectsPage({
                         )}
                         <span>{isPublished ? "Unpublish" : "Publish"}</span>
                       </button>
-                    </form>
+                    </CmsActionForm>
                     <DeleteButton
                       action={deleteProjectAction}
                       id={p.id}
@@ -246,8 +247,9 @@ export default async function ProjectsPage({
                           >
                             <Pencil className="h-4 w-4" />
                           </Link>
-                          <form
+                          <CmsActionForm
                             action={setProjectStatusAction}
+                            showInlineError={false}
                             className="inline"
                           >
                             <input
@@ -262,7 +264,7 @@ export default async function ProjectsPage({
                             />
                             <button
                               type="submit"
-                              className={`p-1.5 rounded-md transition-colors ${
+                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                 isPublished
                                   ? "text-zinc-400 hover:text-amber-400 hover:bg-zinc-800/60"
                                   : "text-zinc-500 hover:text-emerald-400 hover:bg-zinc-800/60"
@@ -280,7 +282,7 @@ export default async function ProjectsPage({
                                 <ArrowUpCircle className="h-4 w-4" />
                               )}
                             </button>
-                          </form>
+                          </CmsActionForm>
                           <DeleteButton
                             action={deleteProjectAction}
                             id={p.id}

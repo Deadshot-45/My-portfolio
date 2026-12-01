@@ -1,9 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import type { CmsActionResult } from '@/lib/cms/actionResult';
+import { useCmsToast } from './CmsToastProvider';
 
 interface DeleteButtonProps {
-  action: (formData: FormData) => void | Promise<any>;
+  action: (formData: FormData) => Promise<CmsActionResult | void>;
   id: string;
   itemTitle?: string;
   variant?: 'icon' | 'button';
@@ -15,20 +18,46 @@ export function DeleteButton({
   itemTitle,
   variant = 'icon',
 }: DeleteButtonProps) {
+  const [isPending, startTransition] = useTransition();
+  const toast = useCmsToast();
+  const router = useRouter();
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     const label = itemTitle ? ` "${itemTitle}"` : '';
     if (!window.confirm(`Delete${label}? This cannot be undone.`)) {
-      e.preventDefault();
+      return;
     }
+
+    const formData = new FormData(e.currentTarget);
+    startTransition(async () => {
+      try {
+        const res = await action(formData);
+        if (res && !res.ok) {
+          toast.error(res.error);
+          return;
+        }
+        toast.success(
+          res && res.ok ? res.message : `Deleted${label || ' item'} successfully.`
+        );
+        router.refresh();
+      } catch (err: unknown) {
+        toast.error(
+          err instanceof Error && err.message ? err.message : 'Failed to delete item.'
+        );
+      }
+    });
   };
 
   return (
-    <form action={action} className="inline" onSubmit={handleSubmit}>
+    <form className="inline" onSubmit={handleSubmit}>
       <input type="hidden" name="id" defaultValue={id} />
       {variant === 'icon' ? (
         <button
           type="submit"
-          className="p-2 rounded-md text-zinc-400 hover:bg-rose-500/20 hover:text-rose-400 transition-colors cursor-pointer"
+          disabled={isPending}
+          aria-label={itemTitle ? `Delete ${itemTitle}` : 'Delete'}
+          className="p-2 rounded-md text-zinc-400 hover:bg-rose-500/20 hover:text-rose-400 disabled:opacity-50 transition-colors cursor-pointer"
           title="Delete"
         >
           <svg
@@ -49,9 +78,10 @@ export function DeleteButton({
       ) : (
         <button
           type="submit"
-          className="w-full rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-xs text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+          disabled={isPending}
+          className="w-full rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-xs text-rose-400 hover:bg-rose-500/20 disabled:opacity-50 transition-colors cursor-pointer"
         >
-          Delete
+          {isPending ? 'Deleting...' : 'Delete'}
         </button>
       )}
     </form>

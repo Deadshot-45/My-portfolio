@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, serializeDocs, buildIdFilter } from '@/lib/mongodb';
 
 export interface CmsTestimonial {
   id: string;
@@ -72,7 +72,7 @@ export async function listTestimonials(params: ListTestimonialsParams = {}): Pro
 
 export async function getTestimonialById(id: string): Promise<CmsTestimonial | null> {
   const testimonialCol = await getCollection('testimonials');
-  const testimonial = await testimonialCol.findOne({ id });
+  const testimonial = await testimonialCol.findOne(buildIdFilter(id));
   return testimonial ? serializeDoc<CmsTestimonial>(testimonial) : null;
 }
 
@@ -117,11 +117,11 @@ export interface UpdateTestimonialInput extends Partial<CreateTestimonialInput> 
 }
 
 export async function updateTestimonial(data: UpdateTestimonialInput): Promise<CmsTestimonial | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const testimonialCol = await getCollection('testimonials');
 
   await testimonialCol.updateOne(
-    { id },
+    buildIdFilter(id),
     {
       $set: {
         ...rest,
@@ -135,12 +135,12 @@ export async function updateTestimonial(data: UpdateTestimonialInput): Promise<C
 
 export async function deleteTestimonial(id: string) {
   const testimonialCol = await getCollection('testimonials');
-  return testimonialCol.deleteOne({ id });
+  return testimonialCol.deleteOne(buildIdFilter(id));
 }
 
 export async function setTestimonialStatus(id: string, status: string) {
   const testimonialCol = await getCollection('testimonials');
-  await testimonialCol.updateOne({ id }, { $set: { status, updatedAt: new Date() } });
+  await testimonialCol.updateOne(buildIdFilter(id), { $set: { status, updatedAt: new Date() } });
   return getTestimonialById(id);
 }
 

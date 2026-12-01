@@ -1,6 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DeviceImage } from '@/components/DeviceImage';
+import { isNextImageSupported } from '@/utils/portfolioUtils';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Github, ExternalLink, Calendar, MapPin, CheckCircle2, Layers } from 'lucide-react';
 import { getSiteUrl, seoConfig } from '@/lib/seo';
@@ -300,13 +302,24 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           {/* Cover Image Container */}
           <div className="relative aspect-video w-full overflow-hidden bg-[#07070a]">
             {project.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={project.coverImage}
-                alt={`${project.title} Cover Showcase`}
-                className="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-700 ease-out"
-                loading="eager"
-              />
+              isNextImageSupported(project.coverImage) ? (
+                <DeviceImage
+                  src={project.coverImage}
+                  alt={`${project.title} Cover Showcase`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  priority
+                  className="object-cover object-top hover:scale-[1.02] transition-transform duration-700 ease-out"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={project.coverImage}
+                  alt={`${project.title} Cover Showcase`}
+                  className="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-700 ease-out"
+                  loading="eager"
+                />
+              )
             ) : (
               <div
                 className="w-full h-full p-8 flex flex-col justify-between"

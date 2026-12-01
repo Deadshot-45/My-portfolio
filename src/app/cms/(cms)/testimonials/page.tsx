@@ -8,6 +8,7 @@ import {
 import { DeleteButton } from "@/components/cms/DeleteButton";
 import { FilterBar } from "@/components/cms/FilterBar";
 import { CmsSelect } from "@/components/cms/CmsSelect";
+import { CmsActionForm } from "@/components/cms/CmsActionForm";
 
 const items = [
   { label: "All", value: "all" },
@@ -71,7 +72,7 @@ export default async function TestimonialsPage({
             Click to expand form
           </span>
         </summary>
-        <form action={createTestimonialAction} className="p-6 space-y-5">
+        <CmsActionForm action={createTestimonialAction} resetOnSuccess className="p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
@@ -180,12 +181,12 @@ export default async function TestimonialsPage({
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10"
+              className="px-5 py-2 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer"
             >
               Add Testimonial
             </button>
           </div>
-        </form>
+        </CmsActionForm>
       </details>
 
       {/* Responsive Filter Bar */}
@@ -251,7 +252,7 @@ export default async function TestimonialsPage({
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-900/40">
-                  <form action={setTestimonialStatusAction} className="inline">
+                  <CmsActionForm action={setTestimonialStatusAction} showInlineError={false} className="inline">
                     <input type="hidden" name="id" defaultValue={t.id} />
                     <input
                       type="hidden"
@@ -262,12 +263,12 @@ export default async function TestimonialsPage({
                     />
                     <button
                       type="submit"
-                      className="px-2.5 py-1.5 rounded-md border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors text-xs font-medium"
+                      className="px-2.5 py-1.5 rounded-md border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors text-xs font-medium cursor-pointer"
                       title={t.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                     >
                       {t.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                     </button>
-                  </form>
+                  </CmsActionForm>
                   <DeleteButton
                     action={deleteTestimonialAction}
                     id={t.id}
@@ -339,8 +340,9 @@ export default async function TestimonialsPage({
                       {t.displayOrder}
                     </td>
                     <td className="px-4 py-3 text-right space-x-1">
-                      <form
+                      <CmsActionForm
                         action={setTestimonialStatusAction}
+                        showInlineError={false}
                         className="inline"
                       >
                         <input type="hidden" name="id" defaultValue={t.id} />
@@ -353,14 +355,14 @@ export default async function TestimonialsPage({
                         />
                         <button
                           type="submit"
-                          className="p-2 rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors text-xs"
+                          className="p-2 rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition-colors text-xs cursor-pointer"
                           title={
                             t.status === "PUBLISHED" ? "Unpublish" : "Publish"
                           }
                         >
                           {t.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                         </button>
-                      </form>
+                      </CmsActionForm>
                       <DeleteButton
                         action={deleteTestimonialAction}
                         id={t.id}

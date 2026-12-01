@@ -7,6 +7,7 @@ import {
 } from '@/app/cms/actions/clients';
 import { DeleteButton } from '@/components/cms/DeleteButton';
 import { FilterBar } from '@/components/cms/FilterBar';
+import { CmsActionForm } from '@/components/cms/CmsActionForm';
 import { Plus, Power, Globe, ExternalLink, Search } from 'lucide-react';
 import Link from 'next/link';
 
@@ -49,7 +50,7 @@ export default async function ClientsPage({
           </span>
           <span className="text-xs text-zinc-500 font-normal">Click to expand form</span>
         </summary>
-        <form action={createClientAction} className="p-5 sm:p-6 space-y-4">
+        <CmsActionForm action={createClientAction} resetOnSuccess className="p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
@@ -126,12 +127,12 @@ export default async function ClientsPage({
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-sm"
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-sm cursor-pointer"
             >
               Add Client
             </button>
           </div>
-        </form>
+        </CmsActionForm>
       </details>
 
       {/* Responsive Filter Bar */}
@@ -193,12 +194,12 @@ export default async function ClientsPage({
                 <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-900/40">
                   <span className="font-mono">Order: #{c.displayOrder}</span>
                   <div className="flex items-center gap-2">
-                    <form action={setClientActiveAction} className="inline">
+                    <CmsActionForm action={setClientActiveAction} showInlineError={false} className="inline">
                       <input type="hidden" name="id" defaultValue={c.id} />
                       <input type="hidden" name="active" defaultValue={String(!c.active)} />
                       <button
                         type="submit"
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                           c.active
                             ? 'border-zinc-700 bg-zinc-800/40 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
                             : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
@@ -208,7 +209,7 @@ export default async function ClientsPage({
                         <Power className="w-3 h-3" />
                         <span>{c.active ? 'Pause' : 'Activate'}</span>
                       </button>
-                    </form>
+                    </CmsActionForm>
                     <DeleteButton
                       action={deleteClientAction}
                       id={c.id}
@@ -275,12 +276,12 @@ export default async function ClientsPage({
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center justify-end gap-1">
-                        <form action={setClientActiveAction} className="inline">
+                        <CmsActionForm action={setClientActiveAction} showInlineError={false} className="inline">
                           <input type="hidden" name="id" defaultValue={c.id} />
                           <input type="hidden" name="active" defaultValue={String(!c.active)} />
                           <button
                             type="submit"
-                            className={`p-1.5 rounded-md transition-colors ${
+                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                               c.active
                                 ? 'text-zinc-400 hover:text-amber-400 hover:bg-zinc-800/60'
                                 : 'text-zinc-500 hover:text-emerald-400 hover:bg-zinc-800/60'
@@ -290,7 +291,7 @@ export default async function ClientsPage({
                           >
                             <Power className="h-4 w-4" />
                           </button>
-                        </form>
+                        </CmsActionForm>
                         <DeleteButton
                           action={deleteClientAction}
                           id={c.id}

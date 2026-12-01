@@ -4,6 +4,7 @@ import { createExperienceAction, deleteExperienceAction } from '@/app/cms/action
 import { DeleteButton } from '@/components/cms/DeleteButton';
 import { CmsSelect } from '@/components/cms/CmsSelect';
 import { FilterBar } from '@/components/cms/FilterBar';
+import { CmsActionForm } from '@/components/cms/CmsActionForm';
 
 export default async function ExperiencePage({
   searchParams,
@@ -42,7 +43,7 @@ export default async function ExperiencePage({
           </span>
           <span className="text-xs text-zinc-500 font-normal">Click to expand form</span>
         </summary>
-        <form action={createExperienceAction} className="p-6 space-y-5">
+        <CmsActionForm action={createExperienceAction} resetOnSuccess className="p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
@@ -158,12 +159,12 @@ export default async function ExperiencePage({
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10"
+              className="px-5 py-2 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer"
             >
               Add Experience Record
             </button>
           </div>
-        </form>
+        </CmsActionForm>
       </details>
 
       {/* Filter Bar */}

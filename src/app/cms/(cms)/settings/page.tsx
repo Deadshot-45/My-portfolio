@@ -1,6 +1,7 @@
 import { requireSession } from '@/lib/auth';
 import { listSiteSettings } from '@/lib/cms/settings';
 import { updateGeneralSettingsAction } from '@/app/cms/actions/settings';
+import { CmsActionForm } from '@/components/cms/CmsActionForm';
 
 export default async function SettingsPage() {
   await requireSession();
@@ -29,7 +30,7 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      <form
+      <CmsActionForm
         action={updateGeneralSettingsAction}
         className="rounded-xl border border-zinc-900/50 bg-[#07070a]/80 p-6 space-y-6"
       >
@@ -156,12 +157,12 @@ export default async function SettingsPage() {
         <div className="flex justify-end pt-4 border-t border-zinc-800/80">
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10"
+            className="px-6 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer"
           >
             Save Settings
           </button>
         </div>
-      </form>
+      </CmsActionForm>
     </div>
   );
 }

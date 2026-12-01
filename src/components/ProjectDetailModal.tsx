@@ -1,17 +1,23 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Project, ThemeMode } from '../types/index';
-import { X, ExternalLink, Github, CheckCircle2, ArrowUpRight } from 'lucide-react';
-import { getProjectPreviewUrl, cleanDisplayUrl } from '../utils/portfolioUtils';
+import React, { useState } from "react";
+import { Project, ThemeMode } from "../types/index";
+import {
+  X,
+  ExternalLink,
+  Github,
+  CheckCircle2,
+  ArrowUpRight,
+} from "lucide-react";
+import { getProjectPreviewUrl, cleanDisplayUrl } from "../utils/portfolioUtils";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@/components/ui/dialog';
-import Image from 'next/image';
+} from "@/components/ui/dialog";
+import Image from "next/image";
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -24,15 +30,18 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   project,
   onClose,
   onStartSimilar,
-  theme = 'dark',
+  theme = "dark",
 }) => {
-  const isDark = theme === 'dark';
+  const isDark = theme === "dark";
   const [modalImgLoaded, setModalImgLoaded] = useState(false);
   const [modalImgError, setModalImgError] = useState(false);
   const previewUrl = project ? getProjectPreviewUrl(project) : undefined;
 
+  console.log("Project :", project);
+
   return (
-    <Dialog open={Boolean(project)}
+    <Dialog
+      open={Boolean(project)}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -186,7 +195,6 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                       onError={() => setModalImgError(true)}
                     />
                   )}
-
                 </div>
               </div>
             )}

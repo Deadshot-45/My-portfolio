@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, buildIdFilter } from '@/lib/mongodb';
 
 export interface CmsProfile {
   id: string;
@@ -37,11 +37,11 @@ export interface UpdateProfileInput {
 }
 
 export async function updateProfile(data: UpdateProfileInput): Promise<CmsProfile | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const profileCol = await getCollection('profiles');
 
   await profileCol.updateOne(
-    { id },
+    buildIdFilter(id),
     {
       $set: {
         ...rest,
@@ -50,7 +50,7 @@ export async function updateProfile(data: UpdateProfileInput): Promise<CmsProfil
     }
   );
 
-  const updated = await profileCol.findOne({ id });
+  const updated = await profileCol.findOne(buildIdFilter(id));
   return updated ? serializeDoc<CmsProfile>(updated) : null;
 }
 

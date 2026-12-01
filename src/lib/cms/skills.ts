@@ -1,4 +1,4 @@
-import { getCollection, generateId, serializeDoc, serializeDocs } from '@/lib/mongodb';
+import { getCollection, generateId, serializeDoc, serializeDocs, buildIdFilter } from '@/lib/mongodb';
 
 export interface CmsSkill {
   id: string;
@@ -39,7 +39,7 @@ export async function listSkills(params: ListSkillsParams = {}): Promise<CmsSkil
 
 export async function getSkillById(id: string): Promise<CmsSkill | null> {
   const skillCol = await getCollection('skills');
-  const skill = await skillCol.findOne({ id });
+  const skill = await skillCol.findOne(buildIdFilter(id));
   return skill ? serializeDoc<CmsSkill>(skill) : null;
 }
 
@@ -78,11 +78,11 @@ export interface UpdateSkillInput extends Partial<CreateSkillInput> {
 }
 
 export async function updateSkill(data: UpdateSkillInput): Promise<CmsSkill | null> {
-  const { id, ...rest } = data;
+  const { id, _id, ...rest } = data as any;
   const skillCol = await getCollection('skills');
 
   await skillCol.updateOne(
-    { id },
+    buildIdFilter(id),
     {
       $set: {
         ...rest,
@@ -96,12 +96,12 @@ export async function updateSkill(data: UpdateSkillInput): Promise<CmsSkill | nu
 
 export async function deleteSkill(id: string) {
   const skillCol = await getCollection('skills');
-  return skillCol.deleteOne({ id });
+  return skillCol.deleteOne(buildIdFilter(id));
 }
 
 export async function setSkillActive(id: string, active: boolean) {
   const skillCol = await getCollection('skills');
-  await skillCol.updateOne({ id }, { $set: { active, updatedAt: new Date() } });
+  await skillCol.updateOne(buildIdFilter(id), { $set: { active, updatedAt: new Date() } });
   return getSkillById(id);
 }
 

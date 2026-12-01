@@ -3,6 +3,8 @@ import { getSeoSettings } from '@/lib/cms/settings';
 import { updateSeoSettingsAction } from '@/app/cms/actions/settings';
 import { ImagePickerInput } from '@/components/cms/ImagePickerInput';
 import { CmsSelect } from '@/components/cms/CmsSelect';
+import { CmsActionForm } from '@/components/cms/CmsActionForm';
+import { STATIC_IMAGEKIT_URLS } from '@/lib/imagekitLoader';
 
 export default async function SeoPage() {
   await requireSession();
@@ -17,7 +19,7 @@ export default async function SeoPage() {
     map['seo:meta_description'] ||
     'Creative full-stack developer and UI designer crafting high-converting web apps, 3D interactive experiences, online stores, and autonomous AI systems.';
   const keywords = map['seo:keywords'] || 'Full-Stack Developer, Next.js, React, TypeScript, 3D Web, WebGL, AI';
-  const ogImage = map['seo:og_image'] || '/images/hero-sunset.jpg';
+  const ogImage = map['seo:og_image'] || STATIC_IMAGEKIT_URLS.heroSunset;
   const canonicalUrl = map['seo:canonical_url'] || 'https://mayank-sahu-dev.vercel.app';
   const twitterCard = map['seo:twitter_card'] || 'summary_large_image';
   const robots = map['seo:robots'] || 'index, follow';
@@ -25,13 +27,16 @@ export default async function SeoPage() {
   return (
     <div className="space-y-8 max-w-7xl">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-100">SEO & Social Metadata</h1>
+        <h1 className="text-2xl font-bold text-zinc-100">
+          SEO & Social Metadata
+        </h1>
         <p className="text-zinc-400 text-sm">
-          Optimize search engine discoverability, Open Graph cards, crawler policies, and social previews.
+          Optimize search engine discoverability, Open Graph cards, crawler
+          policies, and social previews.
         </p>
       </div>
 
-      <form
+      <CmsActionForm
         action={updateSeoSettingsAction}
         className="rounded-xl border border-zinc-900/50 bg-[#07070a]/80 p-6 space-y-6"
       >
@@ -47,7 +52,9 @@ export default async function SeoPage() {
             placeholder="e.g. Mayank Sahu — Full-Stack Developer & Designer"
             className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-700 bg-[#09090b] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm"
           />
-          <p className="text-xs text-zinc-500 mt-1">Recommended length: 50–60 characters.</p>
+          <p className="text-xs text-zinc-500 mt-1">
+            Recommended length: 50–60 characters.
+          </p>
         </div>
 
         <div>
@@ -62,7 +69,9 @@ export default async function SeoPage() {
             placeholder="Search engine snippet summary..."
             className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-700 bg-[#09090b] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-sm leading-relaxed"
           />
-          <p className="text-xs text-zinc-500 mt-1">Recommended length: 150–160 characters.</p>
+          <p className="text-xs text-zinc-500 mt-1">
+            Recommended length: 150–160 characters.
+          </p>
         </div>
 
         <div>
@@ -109,8 +118,11 @@ export default async function SeoPage() {
               name="seo:twitter_card"
               defaultValue={twitterCard}
               options={[
-                { value: 'summary_large_image', label: 'summary_large_image (Recommended)' },
-                { value: 'summary', label: 'summary' },
+                {
+                  value: "summary_large_image",
+                  label: "summary_large_image (Recommended)",
+                },
+                { value: "summary", label: "summary" },
               ]}
             />
           </div>
@@ -123,9 +135,15 @@ export default async function SeoPage() {
               name="seo:robots"
               defaultValue={robots}
               options={[
-                { value: 'index, follow', label: 'index, follow (Allow Indexing)' },
-                { value: 'noindex, follow', label: 'noindex, follow' },
-                { value: 'noindex, nofollow', label: 'noindex, nofollow (Block Indexing)' },
+                {
+                  value: "index, follow",
+                  label: "index, follow (Allow Indexing)",
+                },
+                { value: "noindex, follow", label: "noindex, follow" },
+                {
+                  value: "noindex, nofollow",
+                  label: "noindex, nofollow (Block Indexing)",
+                },
               ]}
             />
           </div>
@@ -133,7 +151,9 @@ export default async function SeoPage() {
 
         {/* Live Search Engine Simulation Card */}
         <div className="border-t border-zinc-800/80 pt-6">
-          <h2 className="text-sm font-semibold text-zinc-300 mb-3">Google Snippet Preview</h2>
+          <h2 className="text-sm font-semibold text-zinc-300 mb-3">
+            Google Snippet Preview
+          </h2>
           <div className="rounded-lg border border-zinc-800 bg-[#0c0d12] p-4 font-sans text-left max-w-xl">
             <div className="text-xs text-zinc-400 truncate mb-1">
               {canonicalUrl}
@@ -150,12 +170,12 @@ export default async function SeoPage() {
         <div className="flex justify-end pt-4 border-t border-zinc-800/80">
           <button
             type="submit"
-            className="px-6 py-2.5 rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10"
+            className="px-6 py-2.5 cursor-pointer rounded-lg text-sm font-semibold text-black bg-emerald-500 hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/10"
           >
             Save SEO Settings
           </button>
         </div>
-      </form>
+      </CmsActionForm>
     </div>
   );
 }
