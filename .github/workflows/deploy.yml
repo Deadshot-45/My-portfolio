@@ -36,14 +36,30 @@ jobs:
 
       - name: Check Vercel Credentials
         id: check_credentials
+        env:
+          VERCEL_HOOK: ${{ secrets.VERCEL_HOOK }}
         run: |
-          if [ -n "${{ secrets.VERCEL_TOKEN }}" ] && [ -n "${{ secrets.VERCEL_ORG_ID }}" ] && [ -n "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+          if [ -n "$VERCEL_HOOK" ]; then
+            echo "has_hook=true" >> $GITHUB_OUTPUT
+            echo "has_token=false" >> $GITHUB_OUTPUT
+            echo "Vercel deploy hook detected."
+          elif [ -n "${{ secrets.VERCEL_TOKEN }}" ] && [ -n "${{ secrets.VERCEL_ORG_ID }}" ] && [ -n "${{ secrets.VERCEL_PROJECT_ID }}" ]; then
+            echo "has_hook=false" >> $GITHUB_OUTPUT
             echo "has_token=true" >> $GITHUB_OUTPUT
             echo "Vercel credentials detected. Deploying via Vercel CLI..."
           else
+            echo "has_hook=false" >> $GITHUB_OUTPUT
             echo "has_token=false" >> $GITHUB_OUTPUT
-            echo "::notice ::Vercel secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID) not configured in GitHub Secrets. If using Vercel GitHub App integration, Vercel deploys automatically upon Git push."
+            echo "::notice ::Vercel secrets (VERCEL_HOOK or VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID) not configured in GitHub Secrets. If using Vercel GitHub App integration, Vercel deploys automatically upon Git push."
           fi
+
+      - name: Trigger Vercel Deploy Hook
+        if: steps.check_credentials.outputs.has_hook == 'true' && github.event_name == 'push'
+        env:
+          VERCEL_HOOK: ${{ secrets.VERCEL_HOOK }}
+        run: |
+          curl -fsS -X POST "$VERCEL_HOOK" > /dev/null
+          echo "Triggered Vercel deployment via VERCEL_HOOK."
 
       - name: Install Vercel CLI
         if: steps.check_credentials.outputs.has_token == 'true'
