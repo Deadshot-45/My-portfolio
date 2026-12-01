@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { DeviceImage } from "./DeviceImage";
 import { Project, ProjectCategory, ThemeMode } from "../types/index";
 import { ExternalLink, Github, ArrowUpRight } from "lucide-react";
 import {
   filterProjectsByCategory,
   cleanDisplayUrl,
   getProjectPreviewUrl,
+  isNextImageSupported,
 } from "../utils/portfolioUtils";
 
 interface SelectedWorkProps {
@@ -21,10 +23,8 @@ const ProjectVisualStage: React.FC<{ project: Project }> = ({ project }) => {
   const previewUrl = getProjectPreviewUrl(project);
   const displayHost = cleanDisplayUrl(project.liveUrl);
 
-  console.log("display host :", project);
-
   return (
-    <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden mb-6 flex flex-col bg-zinc-950 border border-white/10 group-hover:border-white/25 transition-all duration-500 shadow-xl">
+    <div className="relative w-full aspect-16/10 rounded-2xl overflow-hidden mb-6 flex flex-col bg-zinc-950 border border-white/10 group-hover:border-white/25 transition-all duration-500 shadow-xl">
       {/* Browser Window Header Bar */}
       <div className="w-full h-8 px-3.5 bg-zinc-950/90 border-b border-white/10 flex items-center justify-between z-20 shrink-0 backdrop-blur-sm">
         <div className="flex items-center gap-1.5">
@@ -39,12 +39,12 @@ const ProjectVisualStage: React.FC<{ project: Project }> = ({ project }) => {
             <span className="truncate">{displayHost}</span>
           </div>
         ) : (
-          <span className="text-[10px] font-mono text-zinc-500 uppercase">
+          <span className="text-[10px] font-mono text-zinc-400 uppercase">
             {project.imagePlaceholder.badge}
           </span>
         )}
 
-        <span className="font-mono text-[10px] text-zinc-500">
+        <span className="font-mono text-[10px] text-zinc-400">
           {project.year}
         </span>
       </div>
@@ -116,17 +116,32 @@ const ProjectVisualStage: React.FC<{ project: Project }> = ({ project }) => {
 
         {/* Live Website Preview Screenshot (smoothly overlays mockup once loaded) */}
         {previewUrl && !imageError && (
-          <img
-            src={previewUrl}
-            alt={`${project.title} live preview`}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setImageLoaded(true)}
-            onError={() => setImageError(true)}
-            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out group-hover:scale-105 ${
-              imageLoaded ? "opacity-100" : "opacity-0"
-            }`}
-          />
+          isNextImageSupported(previewUrl) ? (
+            <DeviceImage
+              src={previewUrl}
+              alt={`${project.title} live preview`}
+              fill
+              quality={75}
+              sizes="(max-width: 640px) 92vw, (max-width: 1200px) 46vw, 32vw"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+              className={`object-cover object-top transition-all duration-700 ease-out group-hover:scale-105 ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : (
+            <img
+              src={previewUrl}
+              alt={`${project.title} live preview`}
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out group-hover:scale-105 ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          )
         )}
 
         {/* Subtle dark gradient overlay to keep badge and headline legible */}
@@ -255,7 +270,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
 
               {/* Action Links */}
               <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono">
-                <span className="text-zinc-500">
+                <span className="text-zinc-400">
                   0{idx + 1} / {project.client}
                 </span>
 
@@ -265,11 +280,12 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`Live demo for ${project.title}`}
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-1 text-zinc-300 hover:text-[#9bf35a] transition-colors"
                     >
                       <span>Live Demo</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   )}
                   {project.githubUrl && (
@@ -277,10 +293,11 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`Source code for ${project.title}`}
                       onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-1 text-zinc-400 hover:text-white transition-colors"
                     >
-                      <Github className="w-3.5 h-3.5" />
+                      <Github className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Code</span>
                     </a>
                   )}
@@ -297,7 +314,7 @@ export const SelectedWork: React.FC<SelectedWorkProps> = ({
           They open fast on any phone, don’t break when lots of people visit,
           and feel smooth to use. I stay on after launch to keep them that way.
         </p>
-        <span className="text-zinc-500">All live builds verified</span>
+        <span className="text-zinc-400">All live builds verified</span>
       </div>
     </section>
   );

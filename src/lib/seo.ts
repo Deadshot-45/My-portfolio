@@ -107,7 +107,7 @@ export const seoConfig: SeoConfig = {
     'TanStack Query',
   ],
   ogImage: {
-    url: '/images/hero-sunset.jpg',
+    url: 'https://ik.imagekit.io/ri6vtnlrr/portfolio_static/hero-sunset.jpg',
     width: 1200,
     height: 630,
     alt: 'Mayank Sahu — Creative Full-Stack Developer & Designer',

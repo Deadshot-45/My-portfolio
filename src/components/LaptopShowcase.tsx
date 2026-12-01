@@ -36,7 +36,7 @@ export const LaptopShowcase: React.FC = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
             </div>
             <div className="w-2 h-2 rounded-full bg-zinc-700 mx-auto" />
-            <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">
+            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">
               Mayank Sahu Studio
             </span>
           </div>
@@ -66,15 +66,15 @@ export const LaptopShowcase: React.FC = () => {
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-center font-mono text-xs">
               <div>
                 <span className="text-[#9bf35a] font-bold block text-base md:text-lg">0.3s</span>
-                <span className="text-zinc-500 text-[10px]">Avg. Page Load</span>
+                <span className="text-zinc-400 text-[10px]">Avg. Page Load</span>
               </div>
               <div>
                 <span className="text-[#9bf35a] font-bold block text-base md:text-lg">100%</span>
-                <span className="text-zinc-500 text-[10px]">Direct Comms</span>
+                <span className="text-zinc-400 text-[10px]">Direct Comms</span>
               </div>
               <div>
                 <span className="text-[#9bf35a] font-bold block text-base md:text-lg">24/7</span>
-                <span className="text-zinc-500 text-[10px]">AI Workflows</span>
+                <span className="text-zinc-400 text-[10px]">AI Workflows</span>
               </div>
             </div>
           </div>

@@ -73,7 +73,7 @@ export const ServicesIntro: React.FC = () => {
           <span>Clients worldwide</span>
         </div>
 
-        <span className="text-zinc-500">React 19 / Next.js / Three.js / AI</span>
+        <span className="text-zinc-400">React 19 / Next.js / Three.js / AI</span>
       </div>
     </section>
   );

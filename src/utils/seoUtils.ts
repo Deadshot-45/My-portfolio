@@ -84,7 +84,7 @@ export function generatePersonProfileJsonLd(options?: string | SeoProfileOptions
         jobTitle: role,
         description: summary,
         url: cleanBaseUrl,
-        image: `${cleanBaseUrl}/images/hero-sunset.jpg`,
+        image: 'https://ik.imagekit.io/ri6vtnlrr/portfolio_static/hero-sunset.jpg',
         email: `mailto:${email}`,
         telephone: phone,
         sameAs: [github, linkedin].filter(Boolean),

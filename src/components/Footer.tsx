@@ -91,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry, profile = USER_PR
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 font-grotesk text-sm">
             {/* Pages Navigation */}
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-3">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-3">
                 Pages
               </p>
               <ul className="space-y-2 list-none p-0 m-0 text-zinc-300">
@@ -145,7 +145,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry, profile = USER_PR
 
             {/* Socials */}
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-3">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-3">
                 Socials
               </p>
               <ul className="space-y-2 list-none p-0 m-0 text-zinc-300">
@@ -185,7 +185,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry, profile = USER_PR
 
             {/* Office & Time */}
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-3">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-3">
                 Base
               </p>
               <p className="text-zinc-300 text-sm leading-relaxed m-0">
@@ -202,7 +202,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry, profile = USER_PR
             {/* Back to top */}
             <div className="flex flex-col justify-between items-start md:items-end">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-3">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-3">
                   Inquiries
                 </p>
                 {onOpenInquiry && (
@@ -229,7 +229,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry, profile = USER_PR
           </div>
 
           {/* Bottom Copyright */}
-          <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-zinc-500">
+          <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-zinc-400">
             <span>© 2026 {USER_PROFILE.name}. All rights reserved.</span>
             <span>Crafted with Next.js, React 19, and Tailwind CSS.</span>
           </div>

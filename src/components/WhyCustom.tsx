@@ -137,7 +137,7 @@ export const WhyCustom: React.FC<WhyCustomProps> = ({ testimonials = CLIENT_REVI
           Your website should bring you customers, not just sit there. I build sites that show up on Google, make people trust you, and turn visits into sales.
         </p>
 
-        <span className="font-mono text-[11px] tracking-widest uppercase text-[#0f0f0f]/50 whitespace-nowrap">
+        <span className="font-mono text-[11px] tracking-widest uppercase text-[#0f0f0f]/75 whitespace-nowrap">
           Handcrafted in Code
         </span>
       </footer>

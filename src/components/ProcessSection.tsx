@@ -43,10 +43,10 @@ export const ProcessSection: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between font-mono text-xs mb-6">
-                    <span className={isActive ? 'text-[#9bf35a] font-bold' : 'text-[#0f0f0f]/50 font-bold'}>
+                    <span className={isActive ? 'text-[#9bf35a] font-bold' : 'text-[#0f0f0f]/75 font-bold'}>
                       {step.step}
                     </span>
-                    <span className={isActive ? 'text-zinc-400' : 'text-[#0f0f0f]/40'}>
+                    <span className={isActive ? 'text-zinc-400' : 'text-[#0f0f0f]/70'}>
                       Sprint Phase
                     </span>
                   </div>
@@ -63,7 +63,7 @@ export const ProcessSection: React.FC = () => {
                 </div>
 
                 <div className={`mt-8 pt-4 border-t font-mono text-[11px] ${
-                  isActive ? 'border-white/15 text-zinc-400' : 'border-[#0f0f0f]/10 text-[#0f0f0f]/50'
+                  isActive ? 'border-white/15 text-zinc-400' : 'border-[#0f0f0f]/10 text-[#0f0f0f]/75'
                 }`}>
                   {step.subtitle}
                 </div>
@@ -74,7 +74,7 @@ export const ProcessSection: React.FC = () => {
       </div>
 
       {/* 3. Bottom Guarantees */}
-      <footer className="relative z-10 pt-6 border-t border-[#0f0f0f]/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#0f0f0f]/50">
+      <footer className="relative z-10 pt-6 border-t border-[#0f0f0f]/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#0f0f0f]/75">
         <span>Direct 1-on-1 Communication</span>
         <span>90-Day Post-Launch Warranty Included</span>
       </footer>

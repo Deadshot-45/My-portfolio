@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { SkyMode } from "../types/index";
 import { USER_PROFILE } from "../data/portfolioData";
 import { ArrowUpRight } from "lucide-react";
@@ -154,11 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
             menuOpen ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.25, rotate: -35 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <div className="motion-safe:animate-[monogramEnter_0.8s_cubic-bezier(0.16,1,0.3,1)_both]">
             <svg
               viewBox="0 0 64 64"
               fill="currentColor"
@@ -174,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
               />
               <circle cx="32" cy="14" r="5.5" />
             </svg>
-          </motion.div>
+          </div>
         </a>
 
         {/* Center: Clean Editorial Wordmark - Automatically inverts over white sections & dark laptop stage */}
@@ -280,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
       </header>
 
       {/* Slide-Down Editorial Navigation Drawer (#site-menu) */}
-      <nav
+      <div
         id="site-menu"
         role="dialog"
         aria-modal="true"
@@ -309,22 +304,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
           </button>
         </div>
 
-        <ul className="flex flex-col list-none p-0 m-0 divide-y divide-white/10">
-          {navLinks.map((item) => (
-            <li key={item.label}>
-              <a
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="group flex items-center justify-between py-2.5 font-grotesk text-[1.25rem] md:text-[1.45rem] font-normal uppercase tracking-[-0.02em] transition-transform duration-300 hover:translate-x-2 text-zinc-100 hover:text-white"
-              >
-                <span>{item.label}</span>
-                <span className="font-mono text-xs opacity-40 group-hover:opacity-100 transition-opacity">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Primary sections">
+          <ul className="flex flex-col list-none p-0 m-0 divide-y divide-white/10">
+            {navLinks.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="group flex items-center justify-between py-2.5 font-grotesk text-[1.25rem] md:text-[1.45rem] font-normal uppercase tracking-[-0.02em] transition-transform duration-300 hover:translate-x-2 text-zinc-100 hover:text-white"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-xs opacity-60 group-hover:opacity-100 transition-opacity">
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className="pt-6 mt-4 border-t border-white/15 flex items-center justify-between font-mono text-xs text-zinc-400">
           <span>{USER_PROFILE.location}</span>
@@ -333,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenInquiry }) => {
             <span className="text-zinc-200">Available for Work</span>
           </span>
         </div>
-      </nav>
+      </div>
     </>
   );
 };

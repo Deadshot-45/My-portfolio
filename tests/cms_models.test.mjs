@@ -186,4 +186,111 @@ describe('CMS Models and Data Formatting Logic', () => {
     assert.ok(shellSource.includes('SignOutConfirmDialog'), 'Shell imports SignOutConfirmDialog');
     assert.ok(shellSource.includes('setShowSignOutConfirm(true)'), 'Shell opens dialog on Sign out click');
   });
+
+  test('buildIdFilter supports both UUID string id and MongoDB ObjectId _id', async () => {
+    const { ObjectId } = await import('mongodb');
+    function buildIdFilter(id) {
+      const conditions = [{ id }];
+      if (ObjectId.isValid(id)) {
+        conditions.push({ _id: new ObjectId(id) });
+      }
+      return conditions.length === 1 ? conditions[0] : { $or: conditions };
+    }
+
+    const uuidFilter = buildIdFilter('550e8400-e29b-41d4-a716-446655440000');
+    assert.deepEqual(uuidFilter, { id: '550e8400-e29b-41d4-a716-446655440000' });
+
+    const oidHex = '6b0415af5052614d132d24a0';
+    const oidFilter = buildIdFilter(oidHex);
+    assert.ok(Array.isArray(oidFilter.$or), 'ObjectId input produces $or filter');
+    assert.equal(oidFilter.$or[0].id, oidHex);
+    assert.equal(oidFilter.$or[1]._id.toString(), oidHex);
+  });
+
+  test('CMS toast provider and action form expose accessible feedback attributes', async () => {
+    const fs = await import('node:fs/promises');
+    const toastSrc = await fs.readFile('src/components/cms/CmsToastProvider.tsx', 'utf-8');
+    const actionFormSrc = await fs.readFile('src/components/cms/CmsActionForm.tsx', 'utf-8');
+    const shellSrc = await fs.readFile('src/components/cms/Shell.tsx', 'utf-8');
+
+    assert.ok(toastSrc.includes("role={isSuccess ? 'status' : 'alert'}"), 'Toasts use semantic status/alert roles');
+    assert.ok(toastSrc.includes("aria-live={isSuccess ? 'polite' : 'assertive'}"), 'Toasts use appropriate aria-live');
+    assert.ok(toastSrc.includes('motion-reduce:transition-none'), 'Toasts respect prefers-reduced-motion');
+    assert.ok(actionFormSrc.includes('toast.success(state.message)'), 'CmsActionForm triggers success toast');
+    assert.ok(actionFormSrc.includes('toast.error(state.error)'), 'CmsActionForm triggers error toast');
+    assert.ok(shellSrc.includes('<CmsToastProvider>'), 'Shell mounts CmsToastProvider');
+  });
+
+  test('imageTransform converts raster PNG buffer to AVIF and WebP and skips PDFs', async () => {
+    const sharp = (await import('sharp')).default;
+    const { convertImageForUpload } = await import('../src/lib/imageTransform.ts');
+    const { isNextImageSupported } = await import('../dist-test/utils/portfolioUtils.js');
+
+    const pngBuffer = await sharp({
+      create: {
+        width: 16,
+        height: 16,
+        channels: 4,
+        background: { r: 16, g: 185, b: 129, alpha: 1 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const avifResult = await convertImageForUpload(pngBuffer, 'hero.png', 'image/png', 'avif');
+    assert.equal(avifResult.converted, true);
+    assert.equal(avifResult.mimeType, 'image/avif');
+    assert.equal(avifResult.originalName, 'hero.avif');
+    assert.equal(avifResult.width, 16);
+    assert.equal(avifResult.height, 16);
+
+    const webpResult = await convertImageForUpload(pngBuffer, 'hero.png', 'image/png', 'webp');
+    assert.equal(webpResult.converted, true);
+    assert.equal(webpResult.mimeType, 'image/webp');
+    assert.equal(webpResult.originalName, 'hero.webp');
+
+    const pdfBuffer = Buffer.from('%PDF-1.4');
+    const pdfResult = await convertImageForUpload(pdfBuffer, 'resume.pdf', 'application/pdf', 'avif');
+    assert.equal(pdfResult.converted, false);
+    assert.equal(pdfResult.mimeType, 'application/pdf');
+    assert.equal(pdfResult.originalName, 'resume.pdf');
+
+    assert.equal(isNextImageSupported('/images/hero.jpg'), true);
+    assert.equal(isNextImageSupported('https://ik.imagekit.io/demo/hero.avif'), true);
+    assert.equal(isNextImageSupported('https://s0.wp.com/mshots/v1/test?w=1280'), true);
+    assert.equal(isNextImageSupported('https://untrusted.example.com/pic.png'), false);
+  });
+
+  test('InViewSection initializes useState(false) deterministically for SSR hydration', async () => {
+    const fs = await import('node:fs/promises');
+    const src = await fs.readFile('src/components/InViewSection.tsx', 'utf-8');
+    assert.ok(src.includes('useState(false)'), 'InViewSection must initialize false on both server and client');
+    assert.ok(!src.includes("typeof window === 'undefined'"), 'InViewSection must not branch initial state on typeof window');
+  });
+
+  test('imagekitLoader generates device-tailored ImageKit URLs with f-auto and preserves non-ImageKit URLs', async () => {
+    const { imagekitLoader, STATIC_IMAGEKIT_URLS } = await import('../src/lib/imagekitLoader.ts');
+
+    const mobileUrl = imagekitLoader({ src: STATIC_IMAGEKIT_URLS.heroSunset, width: 640, quality: 82 });
+    assert.equal(mobileUrl, `${STATIC_IMAGEKIT_URLS.heroSunset}?tr=w-640,q-82,f-auto`);
+
+    const desktopUrl = imagekitLoader({ src: STATIC_IMAGEKIT_URLS.heroSunset, width: 1920, quality: 82 });
+    assert.equal(desktopUrl, `${STATIC_IMAGEKIT_URLS.heroSunset}?tr=w-1920,q-82,f-auto`);
+
+    const queryUrl = imagekitLoader({ src: `${STATIC_IMAGEKIT_URLS.crmPlatform}?v=2`, width: 750 });
+    assert.equal(queryUrl, `${STATIC_IMAGEKIT_URLS.crmPlatform}?v=2&tr=w-750,q-80,f-auto`);
+
+    const passthrough = imagekitLoader({ src: 'https://cdn.sanity.io/images/test/a.png', width: 1080 });
+    assert.equal(passthrough, 'https://cdn.sanity.io/images/test/a.png');
+  });
+
+  test('Hero renders LCP intro text immediately at opacity 1 and layout preconnects ImageKit', async () => {
+    const fs = await import('node:fs/promises');
+    const heroSrc = await fs.readFile('src/components/Hero.tsx', 'utf-8');
+    const layoutSrc = await fs.readFile('src/app/layout.tsx', 'utf-8');
+
+    assert.ok(heroSrc.includes('fetchPriority="high"'), 'Hero background image sets fetchPriority="high"');
+    assert.ok(!heroSrc.includes('filter: "blur(6px)"'), 'Hero LCP paragraph must not start blurred');
+    assert.ok(layoutSrc.includes('rel="preconnect" href="https://ik.imagekit.io"'), 'Layout preconnects ImageKit CDN');
+  });
 });

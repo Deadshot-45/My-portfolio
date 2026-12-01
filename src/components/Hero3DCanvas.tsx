@@ -1,167 +1,139 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import * as THREE from 'three';
 import { SkyMode } from '../types/index';
 
 interface Hero3DCanvasProps {
   skyMode: SkyMode;
 }
 
+interface Particle {
+  x: number;
+  y: number;
+  size: number;
+  speed: number;
+  alpha: number;
+  spriteIdx: number;
+  depth: number;
+}
+
+const PALETTES: Record<SkyMode, readonly string[]> = {
+  night: ['226, 232, 240', '255, 250, 243', '147, 197, 253'],
+  sunset: ['255, 241, 220', '252, 211, 154', '246, 184, 160'],
+  day: ['255, 255, 255', '238, 246, 255', '221, 238, 255'],
+};
+
+function createSprite(rgb: string): HTMLCanvasElement {
+  const sprite = document.createElement('canvas');
+  sprite.width = 32;
+  sprite.height = 32;
+  const ctx = sprite.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(0.35, `rgba(${rgb}, 0.75)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 32, 32);
+  }
+  return sprite;
+}
+
 export const Hero3DCanvas: React.FC<Hero3DCanvasProps> = ({ skyMode }) => {
-  const mountRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    try {
-      const testCanvas = document.createElement('canvas');
-      const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
-      if (!gl) return;
-    } catch {
-      return;
-    }
+    let width = canvas.parentElement?.clientWidth || window.innerWidth;
+    let height = canvas.parentElement?.clientHeight || window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const width = container.clientWidth || 1200;
-    const height = container.clientHeight || 800;
+    const resize = () => {
+      width = canvas.parentElement?.clientWidth || window.innerWidth;
+      height = canvas.parentElement?.clientHeight || window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.z = 5;
+    const palette = PALETTES[skyMode];
+    const sprites = palette.map(createSprite);
+    const particleCount = skyMode === 'night' ? 240 : 110;
+    const baseOpacity = skyMode === 'night' ? 0.72 : 0.55;
+    const baseSize = skyMode === 'night' ? 7 : 9.5;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    // Subtle atmospheric dust motes (day/sunset) or crisp night starfield (night)
-    const particleCount = skyMode === 'night' ? 320 : 140;
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
-    const speeds = new Float32Array(particleCount);
-
-    const palette =
-      skyMode === 'night'
-        ? [new THREE.Color(0xe2e8f0), new THREE.Color(0xfffaf3), new THREE.Color(0x93c5fd)]
-        : skyMode === 'sunset'
-        ? [new THREE.Color(0xfff1dc), new THREE.Color(0xfcd39a), new THREE.Color(0xf6b8a0)]
-        : [new THREE.Color(0xffffff), new THREE.Color(0xeef6ff), new THREE.Color(0xddeeff)];
-
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 11;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 6.5;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 3;
-      speeds[i] = 0.25 + Math.random() * 0.6;
-
-      const c = palette[i % palette.length];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    // Soft circular radial texture so particles never render as sharp square pixels
-    const spriteCanvas = document.createElement('canvas');
-    spriteCanvas.width = 32;
-    spriteCanvas.height = 32;
-    const sCtx = spriteCanvas.getContext('2d');
-    if (sCtx) {
-      const grad = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      grad.addColorStop(0.35, 'rgba(255, 255, 255, 0.75)');
-      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      sCtx.fillStyle = grad;
-      sCtx.fillRect(0, 0, 32, 32);
-    }
-    const pointTexture = new THREE.CanvasTexture(spriteCanvas);
-
-    const material = new THREE.PointsMaterial({
-      size: skyMode === 'night' ? 0.055 : 0.075,
-      map: pointTexture,
-      vertexColors: true,
-      transparent: true,
-      opacity: skyMode === 'night' ? 0.72 : 0.55,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
+    const particles: Particle[] = Array.from({ length: particleCount }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: baseSize * (0.7 + Math.random() * 0.7),
+      speed: (0.25 + Math.random() * 0.6) * 0.00025,
+      alpha: baseOpacity * (0.55 + Math.random() * 0.45),
+      spriteIdx: i % sprites.length,
+      depth: 0.4 + Math.random() * 0.6,
+    }));
 
     let targetX = 0;
     let targetY = 0;
+    let camX = 0;
+    let camY = 0;
 
     const handleMouseMove = (event: MouseEvent) => {
-      targetX = (event.clientX / window.innerWidth - 0.5) * 0.28;
-      targetY = -(event.clientY / window.innerHeight - 0.5) * 0.18;
-    };
-
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      targetX = (event.clientX / window.innerWidth - 0.5) * 28;
+      targetY = (event.clientY / window.innerHeight - 0.5) * 18;
     };
 
     if (!prefersReducedMotion) {
       window.addEventListener('mousemove', handleMouseMove, { passive: true });
     }
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', resize, { passive: true });
 
     let animationFrameId = 0;
-    const clock = new THREE.Clock();
 
-    const animate = () => {
-      const elapsed = clock.getElapsedTime();
+    const renderFrame = () => {
+      ctx.clearRect(0, 0, width, height);
+      camX += (targetX - camX) * 0.04;
+      camY += (targetY - camY) * 0.04;
 
-      camera.position.x += (targetX - camera.position.x) * 0.04;
-      camera.position.y += (targetY - camera.position.y) * 0.04;
-
-      if (!prefersReducedMotion) {
-        const posAttr = geometry.getAttribute('position') as THREE.BufferAttribute;
-        for (let i = 0; i < particleCount; i++) {
-          const y = posAttr.getY(i) + 0.0012 * speeds[i];
-          posAttr.setY(i, y > 3.25 ? -3.25 : y);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (!prefersReducedMotion) {
+          p.y -= p.speed;
+          if (p.y < -0.02) p.y = 1.02;
         }
-        posAttr.needsUpdate = true;
-        points.rotation.z = Math.sin(elapsed * 0.05) * 0.03;
+        const px = p.x * width - camX * p.depth - p.size * 0.5;
+        const py = p.y * height - camY * p.depth - p.size * 0.5;
+        ctx.globalAlpha = p.alpha;
+        ctx.drawImage(sprites[p.spriteIdx], px, py, p.size, p.size);
       }
+      ctx.globalAlpha = 1;
 
-      renderer.render(scene, camera);
       if (!prefersReducedMotion) {
-        animationFrameId = requestAnimationFrame(animate);
+        animationFrameId = requestAnimationFrame(renderFrame);
       }
     };
 
-    animate();
+    renderFrame();
 
     return () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('resize', handleResize);
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-      geometry.dispose();
-      pointTexture.dispose();
-      material.dispose();
-      renderer.dispose();
+      window.removeEventListener('resize', resize);
     };
   }, [skyMode]);
 
   return (
-    <div
-      ref={mountRef}
+    <canvas
+      ref={canvasRef}
       className="pointer-events-none absolute inset-0 z-[2] h-full w-full"
       aria-hidden="true"
     />

@@ -104,7 +104,6 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
-  const [containerHeight, setContainerHeight] = useState(0);
 
   // Fetched CMS experiences when not provided via props
   const [fetchedExperiences, setFetchedExperiences] = useState<ExperienceItem[] | null>(null);
@@ -176,25 +175,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
     return allRecords.filter((r) => r.category === filter);
   }, [allRecords, filter]);
 
-  // Measure timeline container height for stretching line calculation
-  useEffect(() => {
-    const updateHeight = () => {
-      if (timelineRef.current) {
-        setContainerHeight(timelineRef.current.getBoundingClientRect().height);
-      }
-    };
-
-    updateHeight();
-    const timer = setTimeout(updateHeight, 250);
-    window.addEventListener('resize', updateHeight);
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', updateHeight);
-    };
-  }, [visibleRecords, filter]);
-
-  // Scroll tracking to stretch the vertical timeline line
+  // Scroll tracking to stretch the vertical timeline line via GPU-composited scaleY
   const { scrollYProgress } = useScroll({
     target: timelineRef,
     offset: ['start 25%', 'end 80%'],
@@ -206,7 +187,7 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
     restDelta: 0.001,
   });
 
-  const heightTransform = useTransform(smoothProgress, [0, 1], [0, containerHeight]);
+  const topPercentTransform = useTransform(smoothProgress, [0, 1], ['0%', '100%']);
   const opacityTransform = useTransform(smoothProgress, [0, 0.05], [0, 1]);
 
   return (
@@ -327,31 +308,33 @@ export const ExperienceSection: React.FC<ExperienceSectionProps> = ({
           
           {/* Vertical Stretching Line (Center on md+, Left on mobile) */}
           <div
-            style={{ height: `${containerHeight || 1000}px` }}
-            className="absolute left-6 md:left-1/2 top-4 -translate-x-1/2 overflow-hidden w-[2px] bg-white/10 pointer-events-none"
+            className="absolute left-6 md:left-1/2 top-4 bottom-0 -translate-x-1/2 overflow-hidden w-[2px] bg-white/10 pointer-events-none"
           >
             {/* Stretching Line Reveal Beam with Home Page Acid Green Accent */}
             <motion.div
               style={{
-                height: shouldReduceMotion ? containerHeight : heightTransform,
+                scaleY: shouldReduceMotion ? 1 : smoothProgress,
+                transformOrigin: 'top',
                 opacity: shouldReduceMotion ? 1 : opacityTransform,
               }}
-              className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-b from-[#9bf35a] via-[#38bdf8] to-[#9bf35a] shadow-[0_0_14px_rgba(155,243,90,0.85)]"
+              className="absolute inset-0 w-[2px] h-full bg-gradient-to-b from-[#9bf35a] via-[#38bdf8] to-[#9bf35a] shadow-[0_0_14px_rgba(155,243,90,0.85)]"
             />
           </div>
 
           {/* Traveling Radiant Spark at the Tip of the Stretching Line */}
           {!shouldReduceMotion && (
-            <motion.div
-              style={{
-                top: heightTransform,
-                opacity: opacityTransform,
-              }}
-              className="absolute left-6 md:left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30 flex items-center justify-center w-6 h-6"
-            >
-              <div className="w-3.5 h-3.5 rounded-full bg-[#9bf35a] shadow-[0_0_16px_#9bf35a] animate-pulse" />
-              <div className="w-1.5 h-1.5 rounded-full bg-white absolute" />
-            </motion.div>
+            <div className="absolute left-6 md:left-1/2 top-4 bottom-0 -translate-x-1/2 pointer-events-none z-30 w-6">
+              <motion.div
+                style={{
+                  top: topPercentTransform,
+                  opacity: opacityTransform,
+                }}
+                className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6"
+              >
+                <div className="w-3.5 h-3.5 rounded-full bg-[#9bf35a] shadow-[0_0_16px_#9bf35a] animate-pulse" />
+                <div className="w-1.5 h-1.5 rounded-full bg-white absolute" />
+              </motion.div>
+            </div>
           )}
 
           {/* Alternating Milestone Items */}

@@ -1,8 +1,43 @@
 import type { Metadata } from "next";
+import {
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+  Space_Mono,
+  JetBrains_Mono,
+} from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import { seoConfig, getSiteUrl, isProductionEnvironment } from "@/lib/seo";
 import { getSeoSettings } from "@/lib/cms/settings";
+import { STATIC_IMAGEKIT_URLS } from "@/lib/imagekitLoader";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-space-mono",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 const siteUrl = getSiteUrl();
 
@@ -12,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   let cmsTitle = `${seoConfig.name} | ${seoConfig.role}`;
   let cmsDesc = seoConfig.description;
   let cmsKeywords = seoConfig.keywords;
-  let cmsOgImage = `${siteUrl}/images/hero-sunset.jpg`;
+  let cmsOgImage: string = STATIC_IMAGEKIT_URLS.heroSunset;
   let cmsCanonical = siteUrl;
 
   try {
@@ -105,7 +140,7 @@ export default function RootLayout({
     jobTitle: seoConfig.role,
     description: seoConfig.description,
     url: siteUrl,
-    image: `${siteUrl}/images/hero-sunset.jpg`,
+    image: STATIC_IMAGEKIT_URLS.heroSunset,
     email: `mailto:${seoConfig.email}`,
     telephone: seoConfig.phone,
     sameAs: [
@@ -127,14 +162,14 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark" data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      className={`dark ${plusJakarta.variable} ${spaceGrotesk.variable} ${spaceMono.variable} ${jetbrainsMono.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preconnect" href="https://ik.imagekit.io" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://ik.imagekit.io" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

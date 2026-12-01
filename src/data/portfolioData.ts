@@ -231,7 +231,7 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/Deadshot-45/iMessage',
     accentColor: '#0284c7',
     featured: true,
-    coverImage: '/images/projects/imessage-web.jpg',
+    coverImage: 'https://ik.imagekit.io/ri6vtnlrr/portfolio_static/projects/imessage-web.jpg',
     imagePlaceholder: {
       badge: 'macOS • WebSockets',
       headline: 'iMessage Web Realtime Engine',
@@ -262,7 +262,7 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/Deadshot-45/crm-management',
     accentColor: '#059669',
     featured: true,
-    coverImage: '/images/projects/crm-platform.jpg',
+    coverImage: 'https://ik.imagekit.io/ri6vtnlrr/portfolio_static/projects/crm-platform.jpg',
     imagePlaceholder: {
       badge: 'Enterprise • Next.js',
       headline: 'CRM Lead Assignment Pipeline',
@@ -293,7 +293,7 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/Deadshot-45/vault-vogue',
     accentColor: '#d97706',
     featured: true,
-    coverImage: '/images/projects/vault-vogue.jpg',
+    coverImage: 'https://ik.imagekit.io/ri6vtnlrr/portfolio_static/projects/vault-vogue.jpg',
     imagePlaceholder: {
       badge: 'E-Commerce • MERN',
       headline: 'Vault-Vogue Digital Storefront',

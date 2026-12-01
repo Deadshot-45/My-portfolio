@@ -23,21 +23,22 @@ export const InViewSection: React.FC<InViewSectionProps> = ({
   children,
   fallback,
 }) => {
-  const [isInView, setIsInView] = useState(() => {
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      return true;
-    }
-    if (id && typeof window !== 'undefined' && window.location.hash === `#${id}`) {
-      return true;
-    }
-    return false;
-  });
+  // Always initialize false on both server and client to prevent SSR hydration mismatches
+  const [isInView, setIsInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isInView) return;
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      return;
+
+    const shouldRevealImmediately =
+      !('IntersectionObserver' in window) ||
+      Boolean(id && window.location.hash === `#${id}`);
+
+    if (shouldRevealImmediately) {
+      const frame = window.requestAnimationFrame(() => {
+        setIsInView(true);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
 
     const handleHash = () => {
@@ -74,13 +75,13 @@ export const InViewSection: React.FC<InViewSectionProps> = ({
       observer.disconnect();
       window.removeEventListener('hashchange', handleHash);
     };
-  }, [id, rootMargin]);
+  }, [id, rootMargin, isInView]);
 
   return (
     <div
       ref={containerRef}
       id={!isInView ? id : undefined}
-      className={className}
+      className={className ? `relative ${className}` : 'relative'}
       style={!isInView ? { minHeight } : undefined}
     >
       {isInView ? children : fallback || null}
